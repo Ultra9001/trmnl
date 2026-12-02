@@ -23,7 +23,7 @@ jobs:
           TRMNL_WEBHOOK_URL: ${{ secrets.TRMNL_WEBHOOK_URL }}
       - name: Upload debug output
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: paypams-debug
           path: paypams_me_debug/

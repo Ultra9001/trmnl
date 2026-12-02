@@ -1,16 +1,18 @@
 name: Sync School Menu to TRMNL
 on:
   schedule:
-    - cron: '0 10 * * *' # Runs dynamically every morning at 6:00 AM EST
+    - cron: '0 10 * * *' # 5:00 AM EST / 6:00 AM EDT
+    - cron: '0 13 * * *' # Backup run, 8:00 AM EST -- covers a failed or skipped early run
   workflow_dispatch: # Gives you a single manual override button inside GitHub to test instantly
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
       - name: Set up Python environment
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
       - name: Install parser requirements
@@ -21,7 +23,7 @@ jobs:
           TRMNL_WEBHOOK_URL: ${{ secrets.TRMNL_WEBHOOK_URL }}
       - name: Upload debug output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: paypams-debug
           path: paypams_me_debug/

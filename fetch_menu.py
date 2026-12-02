@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -67,6 +68,53 @@ MONTHS = {
     "november": 11,
     "december": 12,
 }
+
+
+# PayPAMS occasionally hangs or drops a request (seen as a read timeout
+# on the very first GET). Retry transient failures with backoff instead
+# of failing the whole day's sync.
+REQUEST_TIMEOUT = 60
+RETRY_DELAYS = [10, 30, 60]  # seconds to wait before attempts 2, 3, 4
+
+
+def request_with_retry(session, method, url, **kwargs):
+    kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+    attempts = len(RETRY_DELAYS) + 1
+
+    for attempt in range(1, attempts + 1):
+
+        try:
+            response = session.request(method, url, **kwargs)
+
+            # Retry on server-side errors; anything else is final.
+            if response.status_code >= 500 and attempt < attempts:
+                raise requests.HTTPError(
+                    "HTTP {}".format(response.status_code),
+                    response=response,
+                )
+
+            response.raise_for_status()
+            return response
+
+        except (
+            requests.ConnectionError,
+            requests.Timeout,
+            requests.HTTPError,
+        ) as exc:
+
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            retryable = status is None or status >= 500
+
+            if not retryable or attempt >= attempts:
+                raise
+
+            delay = RETRY_DELAYS[attempt - 1]
+            print(
+                "Attempt {}/{} ({} {}) failed: {} -- retrying in {}s".format(
+                    attempt, attempts, method, requests.utils.urlparse(url).netloc, exc, delay
+                )
+            )
+            time.sleep(delay)
 
 
 def save_text(name, text):
@@ -371,13 +419,12 @@ def post_form(
         overrides
     )
 
-    response = session.post(
+    response = request_with_retry(
+        session,
+        "POST",
         BASE_URL,
         data=payload,
-        timeout=30,
     )
-
-    response.raise_for_status()
 
     return (
         response,
@@ -1143,12 +1190,11 @@ def main():
             BASE_URL,
         )
 
-        response = session.get(
+        response = request_with_retry(
+            session,
+            "GET",
             BASE_URL,
-            timeout=30,
         )
-
-        response.raise_for_status()
 
         print(
             "Initial response:",
@@ -1382,7 +1428,9 @@ def main():
             )
         )
 
-        push = requests.post(
+        push = request_with_retry(
+            requests.Session(),
+            "POST",
             webhook,
             json=payload,
             headers={

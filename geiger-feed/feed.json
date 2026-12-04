@@ -4,7 +4,7 @@
   "last_updated": "2026-08-29",
   "current_status": "School in Session",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-03T11:10:08.948Z",
+  "status_checked_at": "2026-12-04T07:18:58.630Z",
   "events": [
     {
       "date": "2026-12-21",
@@ -74,7 +74,7 @@
       "confidence": "definitive",
       "window": "empty list",
       "signals": {
-        "bytes": 131619,
+        "bytes": 132096,
         "emptyPhrase": true,
         "districtsSeen": 0,
         "closingsWord": 9

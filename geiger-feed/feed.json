@@ -4,7 +4,7 @@
   "last_updated": "2026-08-29",
   "current_status": "Weekend",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-06T06:56:26.352Z",
+  "status_checked_at": "2026-12-06T16:17:39.272Z",
   "events": [
     {
       "date": "2026-12-21",
@@ -74,7 +74,7 @@
       "confidence": "definitive",
       "window": "empty list",
       "signals": {
-        "bytes": 131804,
+        "bytes": 131834,
         "emptyPhrase": true,
         "districtsSeen": 0,
         "closingsWord": 9

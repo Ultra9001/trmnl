@@ -2,9 +2,9 @@
   "school_name": "Geiger Elementary",
   "academic_year": "2026-2027",
   "last_updated": "2026-08-29",
-  "current_status": "Weekend",
+  "current_status": "School in Session",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-13T17:17:45.698Z",
+  "status_checked_at": "2026-12-14T07:35:27.559Z",
   "events": [
     {
       "date": "2026-12-21",
@@ -74,7 +74,7 @@
       "confidence": "definitive",
       "window": "empty list",
       "signals": {
-        "bytes": 132710,
+        "bytes": 133106,
         "emptyPhrase": true,
         "districtsSeen": 0,
         "closingsWord": 9

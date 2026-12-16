@@ -4,7 +4,7 @@
   "last_updated": "2026-08-29",
   "current_status": "School in Session",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-16T04:12:39.704Z",
+  "status_checked_at": "2026-12-16T12:15:09.634Z",
   "events": [
     {
       "date": "2026-12-21",
@@ -72,12 +72,12 @@
       "source": "newscentermaine",
       "status": "School in Session",
       "confidence": "definitive",
-      "window": "lewiston, defeating incumbent carl sheline young girl and 5 others die in acton house fire",
+      "window": "empty list",
       "signals": {
-        "bytes": 133414,
-        "emptyPhrase": false,
-        "districtsSeen": 1,
-        "closingsWord": 8
+        "bytes": 132625,
+        "emptyPhrase": true,
+        "districtsSeen": 0,
+        "closingsWord": 9
       }
     }
   ]

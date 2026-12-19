@@ -1359,6 +1359,20 @@ def main():
             key=lambda item: item["date"]
         )
 
+        if not upcoming:
+            # School break (e.g. December break): nothing in the next
+            # 14 days, but the menu itself parsed fine. Show the next
+            # lunches after the break instead of failing the run.
+            upcoming = sorted(
+                (
+                    item
+                    for item in items
+                    if item["main"]
+                    and item["date"] > end_date.isoformat()
+                ),
+                key=lambda item: item["date"],
+            )[:5]
+
         upcoming, payload_size = trim_payload(
             upcoming
         )

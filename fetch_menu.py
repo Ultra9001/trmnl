@@ -7,6 +7,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -20,6 +21,14 @@ DISTRICT_EVENTTARGET = "_ctl7"
 
 SCHOOL_SEARCH = "Geiger"
 MEAL_SEARCH = "Lunch"
+
+# Show every lunch in the next LOOKAHEAD_DAYS, and always at least
+# MIN_LUNCHES (so a school break doesn't leave the screen near-empty).
+LOOKAHEAD_DAYS = 14
+MIN_LUNCHES = 5
+
+# GitHub runners use UTC, which is already "tomorrow" on a Maine evening.
+SCHOOL_TZ = ZoneInfo("America/New_York")
 
 OUT_DIR = Path("paypams_me_debug")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -115,6 +124,43 @@ def request_with_retry(session, method, url, **kwargs):
                 )
             )
             time.sleep(delay)
+
+
+def school_today():
+    return datetime.datetime.now(SCHOOL_TZ).date()
+
+
+def select_upcoming(items, today):
+    end_date = (today + datetime.timedelta(days=LOOKAHEAD_DAYS)).isoformat()
+
+    future = sorted(
+        (
+            item
+            for item in items
+            if item["main"] and item["date"] >= today.isoformat()
+        ),
+        key=lambda item: item["date"],
+    )
+
+    in_window = sum(item["date"] <= end_date for item in future)
+
+    return future[:max(in_window, MIN_LUNCHES)]
+
+
+def explain_webhook_error(status):
+    # Never print the webhook URL itself: it is a credential.
+    if status in (403, 404):
+        return (
+            "TRMNL rejected the webhook URL (HTTP {}). The menu scrape "
+            "worked. Check that the Geiger Lunch private plugin still "
+            "exists in TRMNL with Strategy = Webhook, then copy its Webhook "
+            "URL into the TRMNL_WEBHOOK_URL GitHub Actions secret."
+        ).format(status)
+
+    if status == 429:
+        return "TRMNL rate limit hit (HTTP 429). The next run should recover."
+
+    return "TRMNL rejected the update (HTTP {}).".format(status)
 
 
 def save_text(name, text):
@@ -785,7 +831,7 @@ def select_school_and_lunch(
 def calendar_month(
     soup,
 ):
-    today = datetime.date.today()
+    today = school_today()
 
     year = today.year
     month = today.month
@@ -1318,60 +1364,10 @@ def main():
 
         items = list(by_date.values())
 
-        today = datetime.date.today()
-
-        end_date = (
-            today
-            + datetime.timedelta(
-                days=14
-            )
+        upcoming = select_upcoming(
+            items,
+            school_today(),
         )
-
-        upcoming = []
-
-        for item in items:
-
-            if not item["main"]:
-                # Skip empty padding cells that carried no menu.
-                continue
-
-            try:
-
-                item_date = datetime.date.fromisoformat(
-                    item["date"]
-                )
-
-            except ValueError:
-
-                continue
-
-            if (
-                today
-                <= item_date
-                <= end_date
-            ):
-
-                upcoming.append(
-                    item
-                )
-
-        upcoming.sort(
-            key=lambda item: item["date"]
-        )
-
-        if not upcoming:
-            # School break (e.g. December break): nothing in the next
-            # 14 days, but the menu itself parsed fine. Show the next
-            # lunches after the break instead of failing the run.
-            upcoming = sorted(
-                (
-                    item
-                    for item in items
-                    if item["main"]
-                    and item["date"] > end_date.isoformat()
-                ),
-                key=lambda item: item["date"],
-            )[:5]
 
         upcoming, payload_size = trim_payload(
             upcoming
@@ -1442,16 +1438,30 @@ def main():
             )
         )
 
-        push = request_with_retry(
-            requests.Session(),
-            "POST",
-            webhook,
-            json=payload,
-            headers={
-                "Content-Type": "application/json",
-            },
-            timeout=30,
-        )
+        try:
+
+            push = request_with_retry(
+                requests.Session(),
+                "POST",
+                webhook,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                },
+                timeout=30,
+            )
+
+        except requests.HTTPError as exc:
+
+            message = explain_webhook_error(
+                exc.response.status_code
+            )
+
+            # "::error::" shows the message on the Actions run summary.
+            print()
+            print("::error title=TRMNL webhook::" + message)
+
+            return 1
 
         print(
             "TRMNL status:",
@@ -1463,8 +1473,6 @@ def main():
             print(
                 push.text[:1000]
             )
-
-        push.raise_for_status()
 
         print()
         print(

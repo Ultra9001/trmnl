@@ -4,13 +4,8 @@
   "last_updated": "2026-08-29",
   "current_status": "No School",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-22T03:11:25.771Z",
+  "status_checked_at": "2026-12-22T11:14:58.726Z",
   "events": [
-    {
-      "date": "2026-12-21",
-      "title": "December Break",
-      "type": "No School"
-    },
     {
       "date": "2026-12-22",
       "title": "December Break",
@@ -65,6 +60,11 @@
       "date": "2027-01-18",
       "title": "Martin Luther King Jr. Day",
       "type": "No School"
+    },
+    {
+      "date": "2027-01-25",
+      "title": "Teacher Workshop Day",
+      "type": "No School"
     }
   ],
   "_debug": [
@@ -72,12 +72,12 @@
       "source": "newscentermaine",
       "status": "School in Session",
       "confidence": "definitive",
-      "window": "district not listed",
+      "window": "empty list",
       "signals": {
-        "bytes": 144552,
-        "emptyPhrase": false,
-        "districtsSeen": 3,
-        "closingsWord": 9
+        "bytes": 139357,
+        "emptyPhrase": true,
+        "districtsSeen": 0,
+        "closingsWord": 10
       }
     }
   ]

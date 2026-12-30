@@ -4,7 +4,7 @@
   "last_updated": "2026-08-29",
   "current_status": "No School",
   "status_source": "newscentermaine",
-  "status_checked_at": "2026-12-29T22:38:15.631Z",
+  "status_checked_at": "2026-12-30T03:22:04.114Z",
   "events": [
     {
       "date": "2026-12-29",
@@ -74,7 +74,7 @@
       "confidence": "definitive",
       "window": "district not listed",
       "signals": {
-        "bytes": 138737,
+        "bytes": 139221,
         "emptyPhrase": false,
         "districtsSeen": 0,
         "closingsWord": 9
